@@ -1,20 +1,13 @@
-// src/pages/CheckoutPage.jsx
+// src/pages/CheckoutPage.jsx (updated - replace the order processing part)
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { useCart } from "../context/CartContext";
-import {
-  MdCheckCircle,
-  MdLocalShipping,
-  MdPayment,
-  MdSecurity,
-} from "react-icons/md";
+import { MdLocalShipping, MdPayment, MdSecurity } from "react-icons/md";
 
 function CheckoutPage() {
   const navigate = useNavigate();
   const { cartItems, getCartTotal, clearCart } = useCart();
   const [isProcessing, setIsProcessing] = useState(false);
-  const [orderComplete, setOrderComplete] = useState(false);
-  const [orderNumber, setOrderNumber] = useState("");
 
   const [formData, setFormData] = useState({
     fullName: "",
@@ -62,54 +55,52 @@ function CheckoutPage() {
 
     setIsProcessing(true);
 
+    // Calculate totals
+    const subtotal = getCartTotal();
+    const shipping = subtotal > 50 ? 0 : 5.99;
+    const tax = subtotal * 0.1;
+    const total = subtotal + shipping + tax;
+
+    // Save order details to localStorage for the success page
+    const orderDetails = {
+      orderNumber: `ORD-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+      orderDate: new Date().toLocaleDateString(),
+      items: cartItems,
+      subtotal: subtotal,
+      shipping: shipping,
+      tax: tax,
+      total: total,
+      paymentMethod: formData.paymentMethod,
+      shippingAddress: {
+        fullName: formData.fullName,
+        email: formData.email,
+        phone: formData.phone,
+        address: formData.address,
+        city: formData.city,
+        state: formData.state,
+        zipCode: formData.zipCode,
+      },
+    };
+
+    localStorage.setItem("lastOrder", JSON.stringify(orderDetails));
+
     // Simulate order processing
     setTimeout(() => {
-      const newOrderNumber = `ORD-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
-      setOrderNumber(newOrderNumber);
-      setOrderComplete(true);
       clearCart();
       setIsProcessing(false);
+      // Navigate to success page
+      navigate("/order-success");
     }, 2000);
   };
 
-  if (cartItems.length === 0 && !orderComplete) {
+  if (cartItems.length === 0) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center p-8">
-        <MdCheckCircle className="text-6xl text-gray-400 mb-4" />
         <h2 className="text-2xl font-bold text-gray-700 mb-2">
           No items to checkout
         </h2>
         <p className="text-gray-500 mb-6">
           Your cart is empty. Add some items first.
-        </p>
-        <button
-          onClick={() => navigate("/products")}
-          className="px-6 py-3 bg-amber-500 hover:bg-amber-400 text-white font-semibold rounded-lg transition"
-        >
-          Continue Shopping
-        </button>
-      </div>
-    );
-  }
-
-  if (orderComplete) {
-    return (
-      <div className="min-h-screen flex flex-col items-center justify-center p-8">
-        <div className="bg-green-100 rounded-full p-4 mb-6">
-          <MdCheckCircle className="text-6xl text-green-600" />
-        </div>
-        <h2 className="text-3xl font-bold text-gray-800 mb-2">
-          Order Successful!
-        </h2>
-        <p className="text-gray-600 text-lg mb-4">
-          Thank you for your purchase
-        </p>
-        <div className="bg-gray-100 rounded-lg p-6 mb-6 text-center">
-          <p className="text-gray-600 mb-2">Order Number:</p>
-          <p className="text-2xl font-bold text-amber-600">{orderNumber}</p>
-        </div>
-        <p className="text-gray-500 mb-6 text-center">
-          A confirmation email has been sent to {formData.email}
         </p>
         <button
           onClick={() => navigate("/products")}
@@ -459,7 +450,7 @@ function CheckoutPage() {
                 <p className="text-sm text-green-800 text-center">
                   {shipping === 0
                     ? "✓ Free Shipping Applied"
-                    : "Add $50 for free shipping"}
+                    : `Add $${(50 - subtotal).toFixed(2)} more for free shipping`}
                 </p>
               </div>
             </div>
