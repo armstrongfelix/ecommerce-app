@@ -1,3 +1,4 @@
+// src/components/NavBar.jsx
 import { useState } from "react";
 import { Link } from "react-router";
 import { FiAlignJustify } from "react-icons/fi";
@@ -10,9 +11,11 @@ import {
 } from "react-icons/md";
 import { IoSearchSharp } from "react-icons/io5";
 import { BsPerson } from "react-icons/bs";
+import { useCart } from "../context/CartContext";
 
 function NavBar() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { getCartCount } = useCart();
 
   return (
     <header className="sticky top-0 z-50 bg-white shadow-md">
@@ -64,9 +67,16 @@ function NavBar() {
             <MdExpandMore />
           </div>
 
-          <div className="flex items-center gap-2 rounded-full px-3 py-2 text-slate-700 transition hover:bg-slate-100 hover:text-amber-500 cursor-pointer">
-            <MdOutlineShoppingCart className="text-2xl" />
-            <span>Cart</span>
+          <div className="flex items-center gap-2 rounded-full px-3 py-2 text-slate-700 transition hover:bg-slate-100 hover:text-amber-500 cursor-pointer relative">
+            <Link to="/cart" className="flex items-center gap-2">
+              <MdOutlineShoppingCart className="text-2xl" />
+              <span>Cart</span>
+              {getCartCount() > 0 && (
+                <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">
+                  {getCartCount()}
+                </span>
+              )}
+            </Link>
           </div>
         </div>
       </div>
@@ -91,10 +101,17 @@ function NavBar() {
             <MdExpandMore />
           </button>
 
-          <button className="flex w-full items-center rounded-full bg-slate-100 px-4 py-3 text-left text-base font-semibold text-slate-700 hover:bg-slate-200">
-            <MdOutlineShoppingCart className="text-2xl" />
-            <span>Cart</span>
-          </button>
+          <Link to="/cart" className="block">
+            <div className="flex w-full items-center rounded-full bg-slate-100 px-4 py-3 text-left text-base font-semibold text-slate-700 hover:bg-slate-200 relative">
+              <MdOutlineShoppingCart className="text-2xl" />
+              <span className="ml-3">Cart</span>
+              {getCartCount() > 0 && (
+                <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">
+                  {getCartCount()}
+                </span>
+              )}
+            </div>
+          </Link>
         </div>
       </div>
     </header>

@@ -1,9 +1,13 @@
+// src/pages/ProductDetailsPage.jsx (updated)
 import { useParams } from "react-router";
 import { useState, useEffect } from "react";
+import { useCart } from "../context/CartContext";
+import { MdStar, MdShoppingCart } from "react-icons/md";
 
 function ProductDetailsPage() {
   const [product, setProduct] = useState({});
-
+  const [addedToCart, setAddedToCart] = useState(false);
+  const { addToCart } = useCart();
   let { id } = useParams();
 
   useEffect(() => {
@@ -14,6 +18,12 @@ function ProductDetailsPage() {
     }
     getSingleProduct();
   }, [id]);
+
+  const handleAddToCart = () => {
+    addToCart(product);
+    setAddedToCart(true);
+    setTimeout(() => setAddedToCart(false), 2000);
+  };
 
   return (
     <div className="w-full min-h-screen flex flex-col items-center justify-start gap-8 p-4 md:p-12">
@@ -48,8 +58,21 @@ function ProductDetailsPage() {
         <p className="text-sm md:text-base font-bold text-gray-700">
           <span className="text-black">Rating: </span>
           {product.rating && product.rating.rate}
+          {product.rating && (
+            <span className="ml-2 text-gray-500">
+              ({product.rating.count} reviews)
+            </span>
+          )}
         </p>
       </div>
+
+      <button
+        onClick={handleAddToCart}
+        className="flex items-center gap-2 bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-white px-8 py-3 rounded-lg text-lg font-semibold transition shadow-md mt-4"
+      >
+        <MdShoppingCart className="text-2xl" />
+        {addedToCart ? "Added to Cart!" : "Add to Cart"}
+      </button>
     </div>
   );
 }
