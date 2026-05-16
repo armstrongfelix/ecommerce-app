@@ -2,14 +2,14 @@
 import { useParams } from "react-router";
 import { useState, useEffect } from "react";
 import { useCart } from "../context/CartContext";
-import { MdShoppingCart, MdStar } from "react-icons/md";
-import { api } from "../utils/api";
+import { MdShoppingCart, MdStar, MdStarOutline } from "react-icons/md";
 
 function ProductDetailsPage() {
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [addedToCart, setAddedToCart] = useState(false);
+  const [imageError, setImageError] = useState(false);
   const { addToCart } = useCart();
   let { id } = useParams();
 
@@ -18,11 +18,21 @@ function ProductDetailsPage() {
       try {
         setLoading(true);
         setError(null);
-        const data = await api.getProduct(id);
+        const response = await fetch(`https://fakestoreapi.com/products/${id}`);
+
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const data = await response.json();
+        console.log("Product details:", data);
         setProduct(data);
       } catch (error) {
         console.error("Error fetching product:", error);
-        setError("Failed to load product details. Please try again later.");
+        setError(
+          error.message ||
+            "Failed to load product details. Please try again later.",
+        );
       } finally {
         setLoading(false);
       }
@@ -76,12 +86,28 @@ function ProductDetailsPage() {
       <h1 className="text-2xl md:text-4xl font-bold text-center mt-4 md:mt-12">
         {product.title}
       </h1>
-      <div className="flex items-center justify-center mt-4 md:mt-12">
-        <img
-          src={product.image}
-          alt={product.title}
-          className="w-full h-auto object-contain rounded-md md:w-2/3 md:h-2/3"
-        />
+
+      <div className="flex items-center justify-center mt-4 md:mt-12 w-full max-w-2xl">
+        <div className="bg-gray-100 rounded-lg p-8 w-full flex items-center justify-center min-h-[400px]">
+          {!imageError ? (
+            <img
+              src={product.image}
+              alt={product.title}
+              className="w-full h-auto max-h-[400px] object-contain rounded-md"
+              onError={() => setImageError(true)}
+            />
+          ) : (
+            <div className="text-center">
+              <div className="text-8xl mb-4">
+                {product.category === "electronics" && "📱"}
+                {product.category === "jewelery" && "💍"}
+                {product.category === "men's clothing" && "👕"}
+                {product.category === "women's clothing" && "👗"}
+              </div>
+              <p className="text-gray-400">Product image not available</p>
+            </div>
+          )}
+        </div>
       </div>
 
       <div className="flex items-center justify-center mt-4 md:mt-8">
@@ -89,27 +115,36 @@ function ProductDetailsPage() {
           <span className="text-black">Price</span> ${product.price}
         </p>
       </div>
+
       <div className="flex items-center justify-center w-full md:w-4/6 px-4">
         <p className="text-base md:text-lg text-gray-700 leading-relaxed">
           {product.description}
         </p>
       </div>
+
       <div>
         <p className="text-sm md:text-base font-semibold text-gray-700">
           <span className="text-black font-bold">Category: </span>
           <span className="capitalize">{product.category}</span>
         </p>
       </div>
+
       <div className="flex items-center gap-2">
         <p className="text-sm md:text-base font-semibold text-gray-700">
           <span className="text-black font-bold">Rating: </span>
           {product.rating && (
             <>
               <span className="flex items-center gap-1">
-                {product.rating.rate}
-                <MdStar className="text-amber-500" />
+                {[...Array(5)].map((_, i) =>
+                  i < Math.floor(product.rating.rate) ? (
+                    <MdStar key={i} className="text-amber-500" />
+                  ) : (
+                    <MdStarOutline key={i} className="text-gray-300" />
+                  ),
+                )}
                 <span className="text-gray-500 ml-1">
-                  ({product.rating.count} reviews)
+                  ({product.rating.rate} / 5 from {product.rating.count}{" "}
+                  reviews)
                 </span>
               </span>
             </>

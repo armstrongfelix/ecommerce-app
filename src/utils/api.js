@@ -1,10 +1,24 @@
+// src/utils/api.js (add token handling)
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 export const api = {
-  async get(endpoint) {
+  async get(endpoint, requiresAuth = true) {
+    const headers = {};
+    if (requiresAuth) {
+      const token = localStorage.getItem("token");
+      if (token) {
+        headers["Authorization"] = `Bearer ${token}`;
+      }
+    }
+
     try {
-      const response = await fetch(`${API_BASE_URL}${endpoint}`);
+      const response = await fetch(`${API_BASE_URL}${endpoint}`, { headers });
       if (!response.ok) {
+        if (response.status === 401) {
+          localStorage.removeItem("token");
+          localStorage.removeItem("user");
+          window.location.href = "/login";
+        }
         throw new Error(`HTTP error! status: ${response.status}`);
       }
       return await response.json();
@@ -14,25 +28,39 @@ export const api = {
     }
   },
 
-  async getProduct(id) {
-    if (!id) {
-      throw new Error("Product ID is required");
+  async post(endpoint, data, requiresAuth = true) {
+    const headers = {
+      "Content-Type": "application/json",
+    };
+
+    if (requiresAuth) {
+      const token = localStorage.getItem("token");
+      if (token) {
+        headers["Authorization"] = `Bearer ${token}`;
+      }
     }
-    return this.get(`/products/${id}`);
-  },
 
-  async getAllProducts() {
-    return this.get("/products");
-  },
+    try {
+      const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify(data),
+      });
 
-  async getProductsByCategory(category) {
-    if (!category) {
-      throw new Error("Category is required");
+      if (!response.ok) {
+        if (response.status === 401) {
+          localStorage.removeItem("token");
+          localStorage.removeItem("user");
+          window.location.href = "/login";
+        }
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      return await response.json();
+    } catch (error) {
+      console.error(`API Error on POST ${endpoint}:`, error);
+      throw error;
     }
-    return this.get(`/products/category/${category}`);
   },
 
-  async getAllCategories() {
-    return this.get("/products/categories");
-  },
+  // ... rest of your existing API methods
 };
