@@ -1,9 +1,10 @@
 // src/pages/CartPage.jsx
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { useCart } from "../context/CartContext";
 import { MdDelete, MdAdd, MdRemove, MdShoppingCart } from "react-icons/md";
 
 function CartPage() {
+  const navigate = useNavigate();
   const { cartItems, removeFromCart, updateQuantity, getCartTotal, clearCart } =
     useCart();
 
@@ -83,6 +84,7 @@ function CartPage() {
                           updateQuantity(item.id, item.quantity - 1)
                         }
                         className="p-1 rounded-md bg-gray-200 hover:bg-gray-300 transition"
+                        aria-label="Decrease quantity"
                       >
                         <MdRemove />
                       </button>
@@ -94,6 +96,7 @@ function CartPage() {
                           updateQuantity(item.id, item.quantity + 1)
                         }
                         className="p-1 rounded-md bg-gray-200 hover:bg-gray-300 transition"
+                        aria-label="Increase quantity"
                       >
                         <MdAdd />
                       </button>
@@ -159,23 +162,44 @@ function CartPage() {
                 <span className="text-gray-600">Shipping</span>
                 <span className="text-green-600">Free</span>
               </div>
+              <div className="flex justify-between">
+                <span className="text-gray-600">Tax</span>
+                <span>${(getCartTotal() * 0.1).toFixed(2)}</span>
+              </div>
               <div className="border-t pt-2 mt-2">
                 <div className="flex justify-between font-bold text-lg">
                   <span>Total</span>
                   <span className="text-purple-600">
-                    ${getCartTotal().toFixed(2)}
+                    ${(getCartTotal() + getCartTotal() * 0.1).toFixed(2)}
                   </span>
                 </div>
               </div>
             </div>
 
-            <button className="w-full bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-white font-semibold py-3 rounded-lg transition">
+            {/* Proceed to Checkout Button - Links to Checkout Page */}
+            <button
+              onClick={() => navigate("/checkout")}
+              className="w-full bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-white font-semibold py-3 rounded-lg transition duration-200"
+            >
               Proceed to Checkout
             </button>
 
             <p className="text-xs text-gray-500 text-center mt-4">
               Free shipping on all orders
             </p>
+
+            {/* Payment Methods Icons */}
+            <div className="mt-6 pt-4 border-t">
+              <p className="text-xs text-gray-500 text-center mb-2">
+                Secure Payment Methods
+              </p>
+              <div className="flex justify-center gap-3">
+                <span className="text-sm">💳 Visa</span>
+                <span className="text-sm">💳 Mastercard</span>
+                <span className="text-sm">💰 PayPal</span>
+                <span className="text-sm">📱 Apple Pay</span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
